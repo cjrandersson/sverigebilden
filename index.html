@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVERIGEBILDEN — Oberoende nyhetsförmedling från ett land i förnekelse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F5;
+      --text: #111111;
+      --text-muted: #555555;
+      --border: #E2E2DF;
+      --border-strong: #111111;
+      --accent: #C8102E;
+      --accent-soft: #FDF2F4;
+      --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --scale: 1;
+    }
+
+    body.dark-mode {
+      --bg: #121212;
+      --surface: #1B1B1B;
+      --text: #F2F2F0;
+      --text-muted: #A0A09C;
+      --border: #2C2C2A;
+      --border-strong: #F2F2F0;
+      --accent: #E63950;
+      --accent-soft: #261619;
+    }
+
+    body.large-text {
+      --scale: 1.15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: calc(16px * var(--scale));
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top utility bar (NTS / Radio) */
+    .utility-bar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+    }
+
+    .utility-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.55rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .radio-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .radio-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 0.25rem 0.6rem;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .radio-btn:hover {
+      opacity: 0.85;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--accent);
+      display: inline-block;
+    }
+
+    .live-dot.playing {
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .utility-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.25rem 0.65rem;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tool-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Masthead (DN-inspired clean header) */
+    header.masthead {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 1.5rem;
+      text-align: center;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .site-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 4.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    .site-tagline {
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+      font-weight: 400;
+    }
+
+    /* Navigation bar */
+    nav.section-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Container */
+    main.container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4.5rem;
+    }
+
+    /* Status / Error Banner */
+    .status-banner {
+      padding: 1.5rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      margin-bottom: 2rem;
+      font-size: 0.92rem;
+    }
+
+    .status-banner code {
+      background: var(--bg);
+      padding: 0.15rem 0.4rem;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    /* Hero Lead Story (DN Magazine style) */
+    .lead-article {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2.5rem;
+      padding-bottom: 3rem;
+      margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+      cursor: pointer;
+    }
+
+    .lead-article:hover .article-headline {
+      color: var(--accent);
+    }
+
+    /* Graphic Thumbnail Container */
+    .thumb-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem;
+    }
+
+    .thumb-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-placeholder-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .thumb-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .thumb-label {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.65rem;
+      align-self: flex-start;
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    .lead-article .article-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+      transition: color 0.15s ease;
+    }
+
+    .lead-article .article-lead {
+      font-family: var(--font-display);
+      font-size: calc(1.08rem * var(--scale));
+      font-weight: 400;
+      line-height: 1.52;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .byline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Secondary Grid (4 articles in clean 2-column magazine layout) */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3rem 2.5rem;
+    }
+
+    .grid-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      padding-bottom: 2.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid-card:hover .article-headline {
+      color: var(--accent);
+    }
+
+    .grid-card .thumb-frame {
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-card .article-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      transition: color 0.15s ease;
+    }
+
+    .grid-card .article-lead {
+      font-family: var(--font-display);
+      font-size: calc(0.98rem * var(--scale));
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .klartext-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .klartext-tag {
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    /* Article Reader Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 2rem 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+      max-width: 740px;
+      border: 1px solid var(--border-strong);
+      padding: 2.5rem;
+      position: relative;
+      margin: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 0.4rem 0.85rem;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .modal-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+    }
+
+    .modal-lead {
+      font-family: var(--font-display);
+      font-size: calc(1.15rem * var(--scale));
+      line-height: 1.52;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .modal-body p {
+      font-family: var(--font-body);
+      font-size: calc(1.02rem * var(--scale));
+      line-height: 1.75;
+      margin-bottom: 1.35rem;
+      color: var(--text);
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 2px solid var(--border-strong);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    @media (max-width: 820px) {
+      .lead-article {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .articles-grid {
+        grid-template-columns: 1fr;
+        gap: 2.25rem;
+      }
+      .modal-sheet {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <div class="utility-bar">
+    <div class="utility-inner">
+      <div class="radio-widget">
+        <span class="live-dot" id="liveDot"></span>
+        <span><strong>RIKETS RADIO</strong> — P1-brus & myndighetsambient</span>
+        <button class="radio-btn" id="radioToggle">Lyssna</button>
+      </div>
+      <div class="utility-controls">
+        <button class="tool-btn" id="klartextToggle" title="Översätt byråkratiska till klarspråk">Klartext: AV</button>
+        <button class="tool-btn" id="fontToggle" title="Växla textstorlek">A / A+</button>
+        <button class="tool-btn" id="themeToggle" title="Växla mörkt läge">Nattutgåva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="meta-strip">
+      <span id="currentDate">STOCKHOLM</span>
+      <span>UPPLAGA: DIGITAL</span>
+      <span>ISSN 2026-000X</span>
+    </div>
+    <h1 class="site-title" id="resetHome">SVERIGEBILDEN</h1>
+    <p class="site-tagline">Oberoende nyhetsförmedling från ett land i förnekelse.</p>
+  </header>
+
+  <!-- Section Navigation -->
+  <nav class="section-nav" id="sectionNav">
+    <button class="nav-btn active" data-category="ALLA">Alla</button>
+    <button class="nav-btn" data-category="INRIKES">Inrikes</button>
+    <button class="nav-btn" data-category="POLITIK">Politik</button>
+    <button class="nav-btn" data-category="NÄRINGSLIV">Näringsliv</button>
+    <button class="nav-btn" data-category="SAMHÄLLE">Samhälle</button>
+    <button class="nav-btn" data-category="KULTUR">Kultur</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container" id="mainFeed">
+    <div class="status-banner" id="loadingState">Hämtar dagens utgåva...</div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div>
+      <div class="footer-brand">SVERIGEBILDEN</div>
+      <p>Oberoende nyhetsförmedling från ett land i förnekelse. Samtliga texter är satir.</p>
+    </div>
+    <div>
+      <p>Ansvarig utgivare: Vakant (utredning pågår)</p>
+      <p>Redaktionen: redaktionen@sverigebilden.se</p>
+    </div>
+  </footer>
+
+  <!-- Full Article Modal -->
+  <div class="modal-backdrop" id="articleModal" role="dialog" aria-modal="true">
+    <article class="modal-sheet">
+      <div class="modal-top">
+        <span class="kicker" id="modalCategory" style="margin:0;">SEKTION</span>
+        <button class="close-btn" id="closeModal">Stäng artikel [ESC]</button>
+      </div>
+      <h2 class="modal-headline" id="modalHeadline"></h2>
+      <p class="modal-lead" id="modalLead"></p>
+      <div class="byline" id="modalByline" style="margin-bottom: 1.5rem;"></div>
+      <div id="modalMedia"></div>
+      <p class="modal-caption" id="modalCaption"></p>
+      <div id="modalKlartext"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </article>
+  </div>
+
+  <script>
+    let articlesData = [];
+    let currentCategory = 'ALLA';
+    let klartextActive = false;
+
+    // Date formatting in Swedish
+    const dateEl = document.getElementById('currentDate');
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString('sv-SE', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }).toUpperCase();
+    dateEl.textContent = formattedDate;
+
+    // Render thumbnail helper (supports real image path or clean graphic placeholder)
+    function renderThumbnailHTML(article, indexLabel) {
+      if (article.image && article.image.trim() !== '') {
+        return `
+          <div class="thumb-frame">
+            <img src="${article.image}" alt="${article.imageAlt || article.headline}" loading="lazy">
+          </div>
+        `;
+      }
+      return `
+        <div class="thumb-frame">
+          <div class="thumb-placeholder-grid"></div>
+          <div class="thumb-meta">
+            <span>FIG. 0${indexLabel} // ${article.category}</span>
+            <span>16:9</span>
+          </div>
+          <div class="thumb-label">GRAFISK ILLUSTRATION — ${article.id.toUpperCase()}</div>
+        </div>
+      `;
+    }
+
+    // Render feed
+    function renderFeed() {
+      const mainFeed = document.getElementById('mainFeed');
+      const filtered = currentCategory === 'ALLA'
+        ? articlesData
+        : articlesData.filter(a => a.category === currentCategory);
+
+      if (filtered.length === 0) {
+        mainFeed.innerHTML = `<div class="status-banner">Inga publicerade granskningar under vinjetten <strong>${currentCategory}</strong> ännu.</div>`;
+        return;
+      }
+
+      const lead = filtered[0];
+      const rest = filtered.slice(1);
+
+      let html = `
+        <article class="lead-article" onclick="openArticle('${lead.id}')">
+          ${renderThumbnailHTML(lead, 1)}
+          <div>
+            <span class="kicker">${lead.category}</span>
+            <h2 class="article-headline">${lead.headline}</h2>
+            <p class="article-lead">${lead.lead}</p>
+            <div class="byline">
+              <span>${lead.author}</span>
+              <span>•</span>
+              <span>${lead.readTime}</span>
+            </div>
+            ${klartextActive ? `
+              <div class="klartext-box">
+                <span class="klartext-tag">Klartext-översättning</span>
+                ${lead.plainSummary}
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+
+      if (rest.length > 0) {
+        html += `<section class="articles-grid">`;
+        rest.forEach((article, idx) => {
+          html += `
+            <article class="grid-card" onclick="openArticle('${article.id}')">
+              ${renderThumbnailHTML(article, idx + 2)}
+              <span class="kicker">${article.category}</span>
+              <h3 class="article-headline">${article.headline}</h3>
+              <p class="article-lead">${article.lead}</p>
+              <div class="byline">
+                <span>${article.author}</span>
+                <span>•</span>
+                <span>${article.readTime}</span>
+              </div>
+              ${klartextActive ? `
+                <div class="klartext-box">
+                  <span class="klartext-tag">Klartext-översättning</span>
+                  ${article.plainSummary}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      mainFeed.innerHTML = html;
+    }
+
+    // Load articles.json
+    async function loadArticles() {
+      const mainFeed = document.getElementById('mainFeed');
+      try {
+        const response = await fetch('articles.json');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        articlesData = await response.json();
+        renderFeed();
+      } catch (err) {
+        mainFeed.innerHTML = `
+          <div class="status-banner">
+            <strong>Kunde inte ladda <code>articles.json</code> lokalt.</strong><br><br>
+            Om du öppnade <code>index.html</code> direkt via dubbelklick (<code>file://</code>) blockerar webbläsaren inläsning av lokala JSON-filer. 
+            Starta en lokal server i mappen (t.ex. <code>python -m http.server 8000</code> eller <code>npx serve</code>) eller ladda upp filerna till GitHub Pages så fungerar allt automatiskt.
+          </div>
+        `;
+      }
+    }
+
+    // Open Modal
+    function openArticle(id) {
+      const article = articlesData.find(a => a.id === id);
+      if (!article) return;
+
+      document.getElementById('modalCategory').textContent = article.category;
+      document.getElementById('modalHeadline').textContent = article.headline;
+      document.getElementById('modalLead').textContent = article.lead;
+      document.getElementById('modalByline').textContent = `${article.author} • Publicerad ${article.date} • ${article.readTime}`;
+      document.getElementById('modalMedia').innerHTML = renderThumbnailHTML(article, 0);
+      document.getElementById('modalCaption').textContent = article.imageCaption || '';
+
+      const modalKlartext = document.getElementById('modalKlartext');
+      if (klartextActive) {
+        modalKlartext.innerHTML = `
+          <div class="klartext-box" style="margin-bottom: 1.75rem;">
+            <span class="klartext-tag">Klartext-översättning</span>
+            ${article.plainSummary}
+          </div>
+        `;
+      } else {
+        modalKlartext.innerHTML = '';
+      }
+
+      const bodyHTML = article.body.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+
+      document.getElementById('articleModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeArticleModal() {
+      document.getElementById('articleModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('closeModal').addEventListener('click', closeArticleModal);
+    document.getElementById('articleModal').addEventListener('click', (e) => {
+      if (e.target.id === 'articleModal') closeArticleModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeArticleModal();
+    });
+
+    // Category Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.category;
+        renderFeed();
+      });
+    });
+
+    document.getElementById('resetHome').addEventListener('click', () => {
+      currentCategory = 'ALLA';
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.nav-btn[data-category="ALLA"]').classList.add('active');
+      renderFeed();
+    });
+
+    // Utility Toggles
+    const klartextBtn = document.getElementById('klartextToggle');
+    klartextBtn.addEventListener('click', () => {
+      klartextActive = !klartextActive;
+      klartextBtn.classList.toggle('active', klartextActive);
+      klartextBtn.textContent = klartextActive ? 'Klartext: PÅ' : 'Klartext: AV';
+      renderFeed();
+    });
+
+    const fontBtn = document.getElementById('fontToggle');
+    fontBtn.addEventListener('click', () => {
+      const isLarge = document.body.classList.toggle('large-text');
+      fontBtn.classList.toggle('active', isLarge);
+    });
+
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      themeBtn.classList.toggle('active', isDark);
+    });
+
+    // Rikets Radio (Minimalist P1-inspired drone/pulse via Tone.js)
+    let isPlaying = false;
+    let loop = null;
+    let synth = null;
+
+    document.getElementById('radioToggle').addEventListener('click', async () => {
+      const btn = document.getElementById('radioToggle');
+      const dot = document.getElementById('liveDot');
+
+      if (!isPlaying) {
+        await Tone.start();
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.4, decay: 0.3, sustain: 0.4, release: 1.5 }
+          }).toDestination();
+          synth.volume.value = -16;
+
+          const notes = ['D3', 'A3', 'E4', 'F4', 'A3', 'C4'];
+          let step = 0;
+          loop = new Tone.Loop((time) => {
+            synth.triggerAttackRelease(notes[step % notes.length], '2n', time);
+            step++;
+          }, '2n');
+        }
+        Tone.Transport.bpm.value = 68;
+        loop.start(0);
+        Tone.Transport.start();
+        isPlaying = true;
+        btn.textContent = 'Pausa';
+        dot.classList.add('playing');
+      } else {
+        Tone.Transport.stop();
+        isPlaying = false;
+        btn.textContent = 'Lyssna';
+        dot.classList.remove('playing');
+      }
+    });
+
+    // Init
+    loadArticles();
+  </script>
+</body>
+</html>
